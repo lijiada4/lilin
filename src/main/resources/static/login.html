@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 | P3R</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1626;
+      --line: rgba(79, 195, 247, 0.25);
+      --accent: #4fc3f7;
+      --accent-strong: #029eeb;
+      --text: #e8eef7;
+      --muted: #8fa3bd;
+      --danger: #ff7a7a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: var(--text);
+      font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 500px at 80% 0%, rgba(2, 158, 235, 0.2), transparent 60%),
+        radial-gradient(700px 400px at 0% 100%, rgba(2, 158, 235, 0.12), transparent 60%),
+        var(--bg);
+    }
+
+    .box {
+      width: 100%;
+      max-width: 420px;
+      padding: 32px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(19, 32, 58, 0.85), var(--panel));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      font-size: 20px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .brand a {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 400;
+      text-decoration: none;
+    }
+
+    .brand a:hover {
+      color: var(--accent);
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tabs button {
+      flex: 1;
+      padding: 12px 0;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: none;
+      color: var(--muted);
+      font-size: 15px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .tabs button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      background: rgba(4, 8, 16, 0.6);
+      color: var(--text);
+      font-size: 15px;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .hint {
+      margin: -8px 0 14px;
+      color: #5d6f88;
+      font-size: 12px;
+    }
+
+    .submit {
+      width: 100%;
+      padding: 13px;
+      margin-top: 4px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent-strong);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    .submit:hover {
+      background: #33b5f5;
+    }
+
+    .submit:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .msg {
+      min-height: 20px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--danger);
+      text-align: center;
+    }
+
+    .msg.ok {
+      color: #6ee7a8;
+    }
+
+    .logged-in {
+      text-align: center;
+    }
+
+    .logged-in .name {
+      margin: 10px 0 22px;
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .actions a,
+    .actions button {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .actions a:hover,
+    .actions button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="box">
+    <div class="brand">P3R <span>ACCOUNT</span> <a href="character.html">← 图鉴</a></div>
+
+    <!-- 已登录 -->
+    <div id="loggedIn" class="logged-in hidden">
+      <p class="subtitle">你已登录</p>
+      <div class="name" id="nickname"></div>
+      <div class="actions">
+        <a id="adminLink" class="hidden" href="admin.html">后台管理</a>
+        <a href="favorites.html">我的收藏</a>
+        <a href="character.html">角色图鉴</a>
+        <a href="index.html">返回首页</a>
+        <button id="logoutBtn" type="button">退出登录</button>
+      </div>
+    </div>
+
+    <!-- 未登录：登录 / 注册 -->
+    <div id="authForm">
+      <p class="subtitle">登录后可以收藏角色和歌曲</p>
+
+      <div class="tabs">
+        <button id="tabLogin" class="active" type="button">登录</button>
+        <button id="tabRegister" type="button">注册</button>
+      </div>
+
+      <form id="form">
+        <div class="field">
+          <label for="username">用户名</label>
+          <input id="username" name="username" autocomplete="username" placeholder="字母、数字、下划线">
+        </div>
+
+        <div class="field">
+          <label for="password">密码</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="至少 6 位">
+        </div>
+
+        <div class="field hidden" id="nicknameField">
+          <label for="nickname">昵称</label>
+          <input id="nicknameInput" autocomplete="nickname" placeholder="页面上显示的名字，最多 12 字">
+        </div>
+
+        <p class="hint" id="hint"></p>
+        <button class="submit" id="submitBtn" type="submit">登录</button>
+        <div class="msg" id="msg"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API = '/api/user';
+    const msgEl = document.getElementById('msg');
+    const submitBtn = document.getElementById('submitBtn');
+    const hintEl = document.getElementById('hint');
+    const nicknameField = document.getElementById('nicknameField');
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+
+    let mode = 'login';
+
+    // 只允许跳回本站的 html 页面，防止被拼成外部地址
+    const rawRedirect = new URLSearchParams(location.search).get('redirect') || 'character.html';
+    const redirect = /^[\w.-]+\.html$/.test(rawRedirect) ? rawRedirect : 'character.html';
+
+    function setMsg(text, ok) {
+      msgEl.textContent = text || '';
+      msgEl.classList.toggle('ok', !!ok);
+    }
+
+    function setMode(next) {
+      mode = next;
+      const isLogin = mode === 'login';
+      tabLogin.classList.toggle('active', isLogin);
+      tabRegister.classList.toggle('active', !isLogin);
+      nicknameField.classList.toggle('hidden', isLogin);
+      submitBtn.textContent = isLogin ? '登录' : '注册';
+      hintEl.textContent = isLogin
+        ? ''
+        : '用户名 3~20 位字母/数字/下划线；密码 6~20 位；昵称最多 12 字';
+      document.getElementById('password').autocomplete = isLogin ? 'current-password' : 'new-password';
+      setMsg('');
+    }
+
+    tabLogin.addEventListener('click', () => setMode('login'));
+    tabRegister.addEventListener('click', () => setMode('register'));
+
+    document.getElementById('form').addEventListener('submit', async e => {
+      e.preventDefault();
+      setMsg('');
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const nickname = document.getElementById('nicknameInput').value.trim();
+
+      if (!username || !password) {
+        setMsg('用户名和密码不能为空');
+        return;
+      }
+
+      const isLogin = mode === 'login';
+      const url = isLogin ? `${API}/login` : `${API}/register`;
+      const body = isLogin ? { username, password } : { username, password, nickname };
+
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const json = await res.json();
+
+        if (json.code !== 0) {
+          setMsg(json.msg || '操作失败');
+          return;
+        }
+
+        if (isLogin) {
+          setMsg('登录成功，正在跳转…', true);
+          location.href = redirect;
+        } else {
+          setMsg('注册成功，请登录', true);
+          setMode('login');
+          document.getElementById('username').value = username;
+          document.getElementById('password').value = '';
+          setMsg('注册成功，请使用刚注册的账号登录', true);
+        }
+      } catch (err) {
+        setMsg('网络错误：' + err.message);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await fetch(`${API}/logout`, { method: 'POST' });
+      location.reload();
+    });
+
+    // 打开页面先问一下后端：现在是已登录还是未登录
+    (async function init() {
+      try {
+        const res = await fetch(`${API}/current`);
+        if (!res.ok) return; // 401 = 未登录，停留在登录表单
+        const json = await res.json();
+        if (json.code === 0 && json.data) {
+          document.getElementById('authForm').classList.add('hidden');
+          document.getElementById('loggedIn').classList.remove('hidden');
+          document.getElementById('nickname').textContent = json.data.nickname;
+          // 只有管理员才显示后台入口
+          if (json.data.role === 'ADMIN') {
+            document.getElementById('adminLink').classList.remove('hidden');
+          }
+        }
+      } catch (e) {
+        // 后端没启动时停留在登录表单即可
+      }
+    })();
+  </script>
+</body>
+
+</html>

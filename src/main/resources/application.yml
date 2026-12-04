@@ -1,0 +1,39 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      # 登录态存 Tomcat 内存里的 session，30 分钟不操作就失效，需要重新登录
+      timeout: 30m
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 参数逐个说明（这些不是可有可无的，少一个就可能连不上或中文乱码）：
+    #   useUnicode + characterEncoding=utf8 : 中文正常读写
+    #   useSSL=false                        : 本机开发不用 SSL
+    #   serverTimezone=Asia/Shanghai        : MySQL 8 必须显式指定时区，否则驱动直接抛异常
+    #   allowPublicKeyRetrieval=true        : MySQL 8 默认认证插件 caching_sha2_password，
+    #                                         非 SSL 连接下不放开这个参数会报 Public Key Retrieval is not allowed
+    url: jdbc:mysql://localhost:3306/p3r?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    # 本机便携版 MySQL 的账号密码（D:\gulimall-tools，不是服务，重启电脑后要手动起）
+    username: root
+    password: root
+
+  jackson:
+    time-zone: Asia/Shanghai
+    serialization:
+      # 时间序列化成 "2026-10-18T16:30:00" 这种 ISO 字符串，而不是一串数字时间戳
+      write-dates-as-timestamps: false
+
+mybatis-plus:
+  configuration:
+    # 数据库的 user_id 自动映射到 Java 的 userId（驼峰命名）
+    map-underscore-to-camel-case: true
+    # 把执行的 SQL 打到控制台，学习/调试时能直接看到 MyBatis 生成了什么语句
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    # 关掉 MyBatis-Plus 启动时那个大 banner
+    banner: false
+    db-config:
+      # 主键策略：用数据库的 AUTO_INCREMENT
+      id-type: auto

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>留言板 | P3R</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1626;
+      --line: rgba(79, 195, 247, 0.25);
+      --accent: #4fc3f7;
+      --accent-strong: #029eeb;
+      --text: #e8eef7;
+      --muted: #8fa3bd;
+      --danger: #ff7a7a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(2, 158, 235, 0.18), transparent 60%),
+        var(--bg);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px clamp(16px, 5vw, 64px);
+      background: rgba(7, 11, 20, 0.85);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      font-size: 20px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .links {
+      display: flex;
+      gap: 18px;
+      font-size: 14px;
+    }
+
+    .links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .links a:hover {
+      color: var(--accent);
+    }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px clamp(16px, 5vw, 64px) 64px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4vw, 40px);
+      letter-spacing: 0.08em;
+    }
+
+    .sub {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .search-box {
+      display: flex;
+      max-width: 520px;
+      margin-bottom: 22px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 18px;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .search-box input::placeholder {
+      color: #5d6f88;
+    }
+
+    .search-box button {
+      padding: 0 24px;
+      border: 0;
+      cursor: pointer;
+      background: var(--accent-strong);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .post-box {
+      margin-bottom: 26px;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(19, 32, 58, 0.75), var(--panel));
+    }
+
+    .post-box textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      resize: vertical;
+      background: rgba(4, 8, 16, 0.6);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .post-box textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .post-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .counter {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .submit {
+      padding: 9px 22px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent-strong);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .submit:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .login-hint {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .login-hint a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .msg-card {
+      padding: 16px 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(19, 32, 58, 0.7), var(--panel));
+    }
+
+    .msg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .msg-name {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 14px;
+    }
+
+    .msg-time {
+      color: #5d6f88;
+      font-size: 12px;
+    }
+
+    .msg-content {
+      margin: 0;
+      color: #c7d3e3;
+      font-size: 14px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg-del {
+      margin-top: 10px;
+      padding: 4px 12px;
+      border: 1px solid rgba(255, 122, 122, 0.35);
+      border-radius: 999px;
+      background: transparent;
+      color: #ff9a9a;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .msg-del:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .state {
+      padding: 60px 0;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .state a {
+      color: var(--accent);
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .pager button {
+      padding: 10px 20px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .pager button:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pager button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .pager-info {
+      color: var(--muted);
+      font-size: 14px;
+      min-width: 160px;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">P3R <span>MESSAGE</span></div>
+    <div class="links">
+      <a href="character.html">图鉴</a>
+      <a href="favorites.html">我的收藏</a>
+      <a href="index.html">返回首页</a>
+      <a href="login.html?redirect=message.html">登录</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>留言板</h1>
+    <p class="sub" id="sub">所有玩家都可以在这里留言</p>
+
+    <div class="search-box">
+      <input id="keyword" type="search" placeholder="搜索昵称 / 留言内容" autocomplete="off">
+      <button id="searchBtn" type="button">搜索</button>
+    </div>
+
+    <!-- 已登录：发布框 -->
+    <div class="post-box hidden" id="postBox">
+      <textarea id="content" maxlength="100" placeholder="说点什么吧，最多 100 字…"></textarea>
+      <div class="post-foot">
+        <span class="counter" id="counter">0 / 100</span>
+        <button class="submit" id="submitBtn" type="button">发布留言</button>
+      </div>
+    </div>
+
+    <!-- 未登录：提示登录 -->
+    <div class="post-box hidden" id="guestBox">
+      <span class="login-hint">登录后即可发表留言。 <a id="loginLink"
+          href="login.html?redirect=message.html">去登录</a></span>
+    </div>
+
+    <div class="list" id="list">
+      <div class="state">加载中…</div>
+    </div>
+
+    <div class="pager">
+      <button id="prevBtn" type="button">上一页</button>
+      <span class="pager-info" id="pagerInfo"></span>
+      <button id="nextBtn" type="button">下一页</button>
+    </div>
+  </main>
+
+  <script>
+    const state = { page: 1, size: 8, keyword: '', pages: 1, total: 0 };
+    let currentUser = null;
+
+    const listEl = document.getElementById('list');
+    const subEl = document.getElementById('sub');
+    const keywordInput = document.getElementById('keyword');
+    const contentInput = document.getElementById('content');
+    const counterEl = document.getElementById('counter');
+    const submitBtn = document.getElementById('submitBtn');
+    const pagerInfo = document.getElementById('pagerInfo');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function formatTime(value) {
+      if (!value) return '';
+      return String(value).replace('T', ' ').slice(0, 16);
+    }
+
+    function render(records) {
+      if (records.length === 0) {
+        listEl.innerHTML = '<div class="state">还没有留言，来抢沙发吧</div>';
+        return;
+      }
+
+      listEl.innerHTML = records.map(m => `
+        <article class="msg-card">
+          <div class="msg-head">
+            <span class="msg-name">${escapeHtml(m.nickname)}</span>
+            <span class="msg-time">${escapeHtml(formatTime(m.createTime))}</span>
+          </div>
+          <p class="msg-content">${escapeHtml(m.content)}</p>
+          ${m.mine ? `<button class="msg-del" type="button" data-id="${m.id}">删除</button>` : ''}
+        </article>
+      `).join('');
+
+      listEl.querySelectorAll('.msg-del').forEach(btn => {
+        btn.addEventListener('click', () => removeMessage(btn.dataset.id));
+      });
+    }
+
+    async function load() {
+      listEl.innerHTML = '<div class="state">加载中…</div>';
+      const params = new URLSearchParams({ page: state.page, size: state.size });
+      if (state.keyword) params.set('keyword', state.keyword);
+
+      try {
+        const res = await fetch(`/api/message/list?${params}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const json = await res.json();
+        if (json.code !== 0) throw new Error(json.msg || '请求失败');
+
+        const page = json.data;
+        state.pages = page.pages || 1;
+        state.total = page.total || 0;
+
+        if (state.page > state.pages) {
+          state.page = state.pages;
+          return load();
+        }
+
+        subEl.textContent = `共 ${state.total} 条留言`;
+        pagerInfo.textContent = `第 ${state.page} / ${state.pages} 页`;
+        prevBtn.disabled = state.page <= 1;
+        nextBtn.disabled = state.page >= state.pages;
+
+        render(page.records || []);
+      } catch (err) {
+        listEl.innerHTML = `<div class="state">加载失败：${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function submit() {
+      const content = contentInput.value.trim();
+      if (!content) {
+        alert('留言内容不能为空');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch('/api/message/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content })
+        });
+
+        if (res.status === 401) {
+          location.href = 'login.html?redirect=message.html';
+          return;
+        }
+
+        const json = await res.json();
+        if (json.code !== 0) {
+          alert(json.msg || '发布失败');
+          return;
+        }
+
+        contentInput.value = '';
+        counterEl.textContent = '0 / 100';
+        // 清掉搜索条件，保证刚发的留言一定出现在第一页
+        state.keyword = '';
+        keywordInput.value = '';
+        state.page = 1;
+        load();
+      } catch (err) {
+        alert('网络错误：' + err.message);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    async function removeMessage(id) {
+      if (!confirm('确定删除这条留言吗？')) return;
+
+      try {
+        const res = await fetch(`/api/message/${id}`, { method: 'DELETE' });
+
+        if (res.status === 401) {
+          location.href = 'login.html?redirect=message.html';
+          return;
+        }
+
+        const json = await res.json();
+        if (json.code !== 0) {
+          alert(json.msg || '删除失败');
+          return;
+        }
+
+        if (listEl.querySelectorAll('.msg-card').length === 1 && state.page > 1) {
+          state.page--;
+        }
+        load();
+      } catch (err) {
+        alert('网络错误：' + err.message);
+      }
+    }
+
+    function search() {
+      state.keyword = keywordInput.value.trim();
+      state.page = 1;
+      load();
+    }
+
+    document.getElementById('searchBtn').addEventListener('click', search);
+    keywordInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') search();
+    });
+
+    submitBtn.addEventListener('click', submit);
+    contentInput.addEventListener('input', () => {
+      counterEl.textContent = `${contentInput.value.length} / 100`;
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (state.page > 1) {
+        state.page--;
+        load();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (state.page < state.pages) {
+        state.page++;
+        load();
+      }
+    });
+
+    (async function init() {
+      // 先问后端当前登录状态：决定显示发布框还是登录提示
+      try {
+        const res = await fetch('/api/user/current');
+        if (res.ok) {
+          const json = await res.json();
+          if (json.code === 0 && json.data) {
+            currentUser = json.data;
+            document.getElementById('postBox').classList.remove('hidden');
+            document.querySelector('a[href="login.html?redirect=message.html"]').textContent = currentUser.nickname;
+          }
+        }
+      } catch (e) {
+        // 后端没启动时按游客处理
+      }
+
+      if (!currentUser) {
+        document.getElementById('guestBox').classList.remove('hidden');
+      }
+
+      load();
+    })();
+  </script>
+</body>
+
+</html>

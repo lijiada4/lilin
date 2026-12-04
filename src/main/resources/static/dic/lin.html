@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIC</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#fff;font-family:Arial,sans-serif;overflow:hidden;height:100vh}
+
+#loading{
+  background:#fff;
+  position:fixed;
+  display:flex;justify-content:center;align-items:center;
+  overflow:hidden;
+  width:100%;height:100%;top:0;
+  z-index:998;
+  transition:opacity 0.5s;
+}
+#loading.hide{opacity:0;pointer-events:none}
+
+#loading .loading-text-box{position:relative;text-align:center;z-index:1}
+#loading h1{width:251px;height:30px;margin-bottom:22px}
+#loading h1 img{width:100%}
+#loading .loading-text{
+  font-family:serif;font-size:10px;color:#1d384a;
+  line-height:1.5;text-align:center;
+}
+
+/* 全屏蓝色幕布 */
+#loading .wave-box{
+  position:absolute;top:0;left:0;
+  width:100%;height:100%;
+  background:#029eeb;
+  z-index:100;
+  transform:translateY(0);
+  transition:transform 2.5s cubic-bezier(0.03,0.1,0.25,1.02);
+}
+#loading .wave-box.run{
+  transform:translateY(110%);
+}
+
+/* 顶部波浪 */
+#loading .wave-box .waves{
+  position:absolute;
+  top:-10vh;left:0;
+  width:100%;height:10vh;
+}
+#loading .wave-box .parallax>use{
+  animation:move-waves 30s cubic-bezier(0.55,0.5,0.45,0.5) infinite;
+}
+#loading .wave-box .parallax>use:nth-child(1){animation-delay:-0.5s;animation-duration:3s}
+#loading .wave-box .parallax>use:nth-child(2){animation-delay:-1s;animation-duration:5.5s}
+#loading .wave-box .parallax>use:nth-child(3){animation-delay:-4s;animation-duration:13s}
+#loading .wave-box .parallax>use:nth-child(4){animation-delay:-5s;animation-duration:20s}
+@keyframes move-waves{
+  0%{transform:translateX(-85px)}
+  100%{transform:translateX(85px)}
+}
+
+/* 前往官方 DLC 按钮 */
+.official-dlc-btn{
+  position:fixed;top:24px;right:24px;z-index:900;
+  display:inline-block;padding:12px 24px;
+  font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+  font-size:14px;letter-spacing:.08em;
+  color:#fff;background:#1d384a;
+  border:1px solid #1d384a;border-radius:999px;
+  text-decoration:none;white-space:nowrap;
+  box-shadow:0 4px 14px rgba(29,56,74,.25);
+  transition:background .25s,color .25s,border-color .25s;
+}
+.official-dlc-btn:hover{
+  background:#029eeb;border-color:#029eeb;
+}
+@media (max-width:768px){
+  .official-dlc-btn{top:16px;right:16px;padding:10px 18px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="loading-text-box">
+    <h1><svg viewBox="0 0 250.647 29.715"><path fill="#1d384a" d="M28.995,24.276c.16,2.959.32,4.719,2.959,4.719v.24h-9.159v-.24c2.72,0,2.88-1.76,2.72-4.719l-1.16-21.356L14.917,29.235h-.32L5.119,2.999l-1.04,19.357c-.2,3.839.68,6.639,3.399,6.639v.24H0v-.24c2.56-.2,3.159-2.84,3.359-6.639l.92-17.597C4.439,1.64,3.079.68,1.08.36V.12H7.838l8.399,23.316L24.596.12h6.159v.24c-2.72.24-3,1.64-2.84,4.839l1.08,19.077Z"/><path fill="#1d384a" d="M50.497,24.476c-1.4,2.4-3.839,5.239-8.079,5.239-5.319,0-8.559-4.679-8.559-10.638,0-6.599,4.279-11.278,9.438-11.278,4.199,0,7.398,2.959,7.159,7.999h-13.078c-.08.6-.12,1.2-.12,1.8,0,5.679,2.24,10.158,6.719,10.158,2.76,0,4.999-1.6,6.279-3.439l.24.16Zm-13.038-9.318h9.559c.32-4.119-.88-6.799-3.919-6.799-3.08,0-5.039,3.08-5.639,6.799Z"/><path fill="#1d384a" d="M81.926,25.076c0,2.56.12,3.919,1.76,3.919v.24h-6.759v-.24c1.64,0,1.76-1.36,1.76-3.919V14.917c0-3.04-.96-4.919-3.759-4.919-1.76,0-3.6.84-5.119,2.24.12.56.16,1.16.16,1.8v11.038c0,2.56.12,3.919,1.76,3.919v.24h-6.759v-.24c1.64,0,1.76-1.36,1.76-3.919V14.917c0-3.04-.96-4.919-3.719-4.919-1.76,0-3.52.84-5,2.16v12.918c0,2.56.12,3.919,1.76,3.919v.24h-6.759v-.24c1.64,0,1.76-1.36,1.76-3.919V13.478c0-2.56-.68-3.399-2.04-3.759v-.24l5.119-1.6h.16v3.839c1.92-2.16,4.239-3.919,6.879-3.919,2.56,0,4.279,1.44,4.879,4.08,1.919-2.24,4.399-4.08,7.079-4.08,3.12,0,5.079,2.2,5.079,6.239v11.038Z"/><path fill="#1d384a" d="M102.901,24.476c-1.4,2.4-3.839,5.239-8.079,5.239-5.319,0-8.559-4.679-8.559-10.638,0-6.599,4.279-11.278,9.438-11.278,4.199,0,7.398,2.959,7.159,7.999h-13.078c-.08.6-.12,1.2-.12,1.8,0,5.679,2.24,10.158,6.719,10.158,2.76,0,4.999-1.6,6.279-3.439l.24.16Zm-13.038-9.318h9.559c.32-4.119-.88-6.799-3.919-6.799-3.08,0-5.039,3.08-5.639,6.799Z"/><path fill="#1d384a" d="M122.812,25.076c0,2.56.12,3.919,1.76,3.919v.24h-6.759v-.24c1.64,0,1.76-1.36,1.76-3.919V14.917c0-3.04-.96-4.959-3.759-4.959-1.76,0-3.68.88-5.399,2.24v12.878c0,2.56.12,3.919,1.76,3.919v.24h-6.759v-.24c1.64,0,1.76-1.36,1.76-3.919V13.478c0-2.56-.68-3.399-2.04-3.759v-.24l5.119-1.6h.16v3.919c2.12-2.2,4.64-4,7.319-4,3.12,0,5.079,2.2,5.079,6.239v11.038Z"/><path fill="#1d384a" d="M139.548,25.996c-1.88,2.359-4.279,3.719-6.359,3.719-2.959,0-4.679-1.64-4.679-5.039V9.758h-2.08v-.44l.56-.24c1.96-.84,3.359-2.439,4.52-6.039h.24v5.239h7.479l-.56,1.48h-6.919v14.558c0,2.359,1.08,3.599,3.16,3.599,1.6,0,3.199-.96,4.399-2.08l.24.16Z"/><path fill="#1d384a" d="M141.17,18.836c0-6.639,4.159-11.038,9.758-11.038,5.639,0,9.638,4.16,9.638,10.878,0,6.639-4.159,11.038-9.718,11.038-5.679,0-9.678-4.159-9.678-10.878Zm15.877-.08c0-5.799-2.16-10.398-6.199-10.398s-6.159,4.359-6.159,10.398c0,5.799,2.2,10.398,6.239,10.398s6.119-4.359,6.119-10.398Z"/><path fill="#1d384a" d="M202.165,24.276c.16,2.959.32,4.719,2.959,4.719v.24h-9.159v-.24c2.72,0,2.88-1.76,2.72-4.719l-1.16-21.356-9.438,26.315h-.32l-9.478-26.236-1.04,19.357c-.2,3.839.68,6.639,3.399,6.639v.24h-7.479v-.24c2.56-.2,3.159-2.84,3.359-6.639l.92-17.597c.16-3.119-1.2-4.079-3.2-4.399V.12h6.759l8.399,23.316L197.765.12h6.159v.24c-2.72.24-3,1.64-2.84,4.839l1.08,19.077Z"/><path fill="#1d384a" d="M207.029,18.836c0-6.639,4.159-11.038,9.758-11.038,5.639,0,9.638,4.16,9.638,10.878,0,6.639-4.159,11.038-9.718,11.038-5.679,0-9.678-4.159-9.678-10.878Zm15.877-.08c0-5.799-2.16-10.398-6.199-10.398s-6.159,4.359-6.159,10.398c0,5.799,2.199,10.398,6.239,10.398s6.119-4.359,6.119-10.398Z"/><path fill="#1d384a" d="M241.103,8.118l-.8,3.439h-.24c-.88-.6-1.919-.959-2.759-.959-1.08,0-2.12.6-3.2,2.12v12.358c0,2.56.12,3.919,1.76,3.919v.24h-6.759v-.24c1.64,0,1.76-1.36,1.76-3.919V13.478c0-2.56-.68-3.399-2.04-3.759v-.24l5.119-1.6h.16v4.279c1.64-2.52,3.399-4.359,5.439-4.359.48,0,1,.08,1.56.32Z"/></svg></h1>
+    <p class="loading-text">记住，你终将一死。<br>时间从不等待。<br>它将所有人平等地送往同一个终点。</p>
+  </div>
+  <div class="wave-box" id="waveBox">
+    <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+      <defs><path id="gw" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"/></defs>
+      <g class="parallax">
+        <use xlink:href="#gw" x="48" y="0" fill="rgba(2,158,235,0.7)"/>
+        <use xlink:href="#gw" x="48" y="3" fill="rgba(2,158,235,0.5)"/>
+        <use xlink:href="#gw" x="48" y="5" fill="rgba(2,158,235,0.2)"/>
+        <use xlink:href="#gw" x="48" y="7" fill="#029eeb"/>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<a class="official-dlc-btn" href="https://asia.sega.com/p3r/cht/dlc/" target="_blank" rel="noopener">前往官方DLC網站</a>
+
+<script>
+setTimeout(function(){
+  document.getElementById('waveBox').classList.add('run');
+  setTimeout(function(){
+    document.getElementById('loading').classList.add('hide');
+  }, 2800);
+}, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# 构建产物
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 学校材料（论文、配图、修改建议图片）
+毕业设计论文-P3R.docx
+figures/
+_修改建议图片/

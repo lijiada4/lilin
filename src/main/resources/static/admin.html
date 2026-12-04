@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>后台管理 | P3R</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1626;
+      --line: rgba(79, 195, 247, 0.25);
+      --accent: #4fc3f7;
+      --accent-strong: #029eeb;
+      --text: #e8eef7;
+      --muted: #8fa3bd;
+      --danger: #ff7a7a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(2, 158, 235, 0.18), transparent 60%),
+        var(--bg);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px clamp(16px, 5vw, 64px);
+      background: rgba(7, 11, 20, 0.85);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      font-size: 20px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .links {
+      display: flex;
+      gap: 18px;
+      font-size: 14px;
+    }
+
+    .links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .links a:hover {
+      color: var(--accent);
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px clamp(16px, 5vw, 64px) 64px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4vw, 40px);
+      letter-spacing: 0.08em;
+    }
+
+    .sub {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* 未登录 / 非管理员时的提示 */
+    .guard {
+      max-width: 520px;
+      margin: 60px auto;
+      padding: 40px 32px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      text-align: center;
+      line-height: 1.9;
+      color: var(--muted);
+    }
+
+    .guard a {
+      color: var(--accent);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .tabs button {
+      padding: 9px 20px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+
+    .tabs button.active {
+      border-color: var(--accent);
+      background: rgba(2, 158, 235, 0.16);
+      color: var(--accent);
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(19, 32, 58, 0.6), var(--panel));
+      overflow: hidden;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .search-box {
+      display: flex;
+      flex: 1 1 320px;
+      max-width: 460px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(4, 8, 16, 0.6);
+      overflow: hidden;
+    }
+
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 16px;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .search-box input::placeholder {
+      color: #5d6f88;
+    }
+
+    .search-box button {
+      padding: 0 20px;
+      border: 0;
+      cursor: pointer;
+      background: var(--accent-strong);
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .add-btn {
+      margin-left: auto;
+      padding: 10px 20px;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      background: rgba(2, 158, 235, 0.16);
+      color: var(--accent);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(79, 195, 247, 0.12);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: rgba(2, 158, 235, 0.06);
+    }
+
+    td.content {
+      max-width: 460px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.7;
+      color: #b9c7d9;
+    }
+
+    td.path {
+      max-width: 260px;
+      color: var(--muted);
+      font-size: 12px;
+      word-break: break-all;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .row-actions button {
+      padding: 4px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .row-actions .edit {
+      color: var(--accent);
+    }
+
+    .row-actions .edit:hover {
+      border-color: var(--accent);
+    }
+
+    .row-actions .del {
+      color: var(--danger);
+      border-color: rgba(255, 122, 122, 0.35);
+    }
+
+    .row-actions .del:hover {
+      border-color: var(--danger);
+    }
+
+    .state {
+      padding: 60px 0;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .pager button {
+      padding: 8px 18px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .pager button:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pager button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .pager-info {
+      color: var(--muted);
+      font-size: 14px;
+      min-width: 180px;
+      text-align: center;
+    }
+
+    /* ---------------- 弹窗 ---------------- */
+
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(2, 5, 10, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 26px 28px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(19, 32, 58, 0.95), var(--panel));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal h2 {
+      margin: 0 0 18px;
+      font-size: 20px;
+      letter-spacing: 0.06em;
+    }
+
+    .modal-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 16px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      background: rgba(4, 8, 16, 0.6);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 120px;
+      line-height: 1.7;
+    }
+
+    .field.wide {
+      grid-column: 1 / -1;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .modal-actions button {
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .modal-actions .cancel {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .modal-actions .primary {
+      border: 0;
+      background: var(--accent-strong);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .modal-actions .primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .modal-msg {
+      min-height: 20px;
+      margin-top: 12px;
+      color: var(--danger);
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .modal-fields {
+        grid-template-columns: 1fr;
+      }
+
+      .add-btn {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">P3R <span>ADMIN</span></div>
+    <div class="links">
+      <a href="character.html">角色图鉴</a>
+      <a href="message.html">留言板</a>
+      <a href="index.html">返回首页</a>
+      <a href="login.html">账号</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>后台管理</h1>
+    <p class="sub" id="sub">检查登录状态…</p>
+
+    <!-- 未登录 / 非管理员 -->
+    <div id="guard" class="guard hidden"></div>
+
+    <!-- 管理内容 -->
+    <div id="content" class="hidden">
+      <div class="tabs">
+        <button class="active" data-tab="character" type="button">角色管理</button>
+        <button data-tab="music" type="button">歌曲管理</button>
+        <button data-tab="message" type="button">留言管理</button>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <div class="search-box">
+            <input id="keyword" type="search" autocomplete="off">
+            <button id="searchBtn" type="button">搜索</button>
+          </div>
+          <button class="add-btn" id="addBtn" type="button">+ 新增</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead id="thead"></thead>
+            <tbody id="tbody">
+              <tr>
+                <td class="state" colspan="6">加载中…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pager">
+          <button id="prevBtn" type="button">上一页</button>
+          <span class="pager-info" id="pagerInfo"></span>
+          <button id="nextBtn" type="button">下一页</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 新增 / 编辑弹窗 -->
+  <div class="modal-mask hidden" id="modalMask">
+    <div class="modal">
+      <h2 id="modalTitle"></h2>
+      <form id="modalForm">
+        <div class="modal-fields" id="modalFields"></div>
+        <div class="modal-actions">
+          <button class="cancel" id="cancelBtn" type="button">取消</button>
+          <button class="primary" id="saveBtn" type="submit">保存</button>
+        </div>
+        <div class="modal-msg" id="modalMsg"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const state = { tab: 'character', page: 1, size: 10, keyword: '', pages: 1, total: 0 };
+    let records = [];
+    let editingId = null;
+
+    const tabConfig = {
+      character: {
+        title: '角色',
+        listUrl: '/api/admin/character/list',
+        saveUrl: '/api/admin/character',
+        placeholder: '搜索角色名 / 代号 / 阿尔卡那',
+        columns: ['ID', '角色名', '代号', '阿尔卡那', '排序', '操作'],
+        fields: [
+          { name: 'name', label: '角色名', required: true },
+          { name: 'codename', label: '代号' },
+          { name: 'arcana', label: '阿尔卡那' },
+          { name: 'sort', label: '排序（越小越靠前）', type: 'number' },
+          { name: 'imageUrl', label: '立绘路径（static 下的相对路径）', wide: true },
+          { name: 'description', label: '角色介绍', type: 'textarea', required: true, wide: true }
+        ]
+      },
+      music: {
+        title: '歌曲',
+        listUrl: '/api/admin/music/list',
+        saveUrl: '/api/admin/music',
+        placeholder: '搜索歌名 / 歌手',
+        columns: ['ID', '歌名', '歌手', '音频路径', '排序', '操作'],
+        fields: [
+          { name: 'title', label: '歌名', required: true },
+          { name: 'artist', label: '歌手 / 来源' },
+          { name: 'filePath', label: '音频路径（static 下的相对路径）', required: true, wide: true },
+          { name: 'sort', label: '排序（越小越靠前）', type: 'number' },
+          { name: 'description', label: '简介', type: 'textarea', wide: true }
+        ]
+      },
+      message: {
+        title: '留言',
+        listUrl: '/api/admin/message/list',
+        placeholder: '搜索昵称 / 留言内容',
+        columns: ['ID', '昵称', '内容', '时间', '操作']
+      }
+    };
+
+    const subEl = document.getElementById('sub');
+    const guardEl = document.getElementById('guard');
+    const contentEl = document.getElementById('content');
+    const thead = document.getElementById('thead');
+    const tbody = document.getElementById('tbody');
+    const keywordInput = document.getElementById('keyword');
+    const addBtn = document.getElementById('addBtn');
+    const pagerInfo = document.getElementById('pagerInfo');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const modalMask = document.getElementById('modalMask');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalFields = document.getElementById('modalFields');
+    const modalMsg = document.getElementById('modalMsg');
+    const saveBtn = document.getElementById('saveBtn');
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function formatTime(value) {
+      if (!value) return '';
+      return String(value).replace('T', ' ').slice(0, 16);
+    }
+
+    // ---------------- 登录 / 权限检查 ----------------
+
+    function showGuard(text) {
+      guardEl.innerHTML = text + '<br><a href="login.html?redirect=admin.html">去登录 / 切换账号</a>';
+      guardEl.classList.remove('hidden');
+      contentEl.classList.add('hidden');
+      subEl.textContent = '';
+    }
+
+    async function init() {
+      try {
+        const res = await fetch('/api/user/current');
+        if (res.status === 401) {
+          showGuard('后台管理需要管理员账号，请先登录。');
+          return;
+        }
+
+        const json = await res.json();
+        if (json.code === 0 && json.data && json.data.role === 'ADMIN') {
+          subEl.textContent = `当前管理员：${json.data.nickname}`;
+          contentEl.classList.remove('hidden');
+          switchTab('character');
+        } else {
+          showGuard('当前账号不是管理员，请用管理员账号登录。');
+        }
+      } catch (e) {
+        showGuard('无法连接服务器，请确认后端已经启动。');
+      }
+    }
+
+    // ---------------- 列表 ----------------
+
+    function renderHead() {
+      thead.innerHTML = '<tr>' +
+        tabConfig[state.tab].columns.map(c => `<th>${c}</th>`).join('') +
+        '</tr>';
+    }
+
+    function renderRows() {
+      if (records.length === 0) {
+        tbody.innerHTML = `<tr><td class="state" colspan="${tabConfig[state.tab].columns.length}">没有找到数据</td></tr>`;
+        return;
+      }
+
+      if (state.tab === 'message') {
+        tbody.innerHTML = records.map(r => `
+          <tr>
+            <td>${r.id}</td>
+            <td>${escapeHtml(r.nickname)}</td>
+            <td class="content">${escapeHtml(r.content)}</td>
+            <td>${escapeHtml(formatTime(r.createTime))}</td>
+            <td>
+              <div class="row-actions">
+                <button class="del" type="button" data-id="${r.id}">删除</button>
+              </div>
+            </td>
+          </tr>`).join('');
+        return;
+      }
+
+      const isCharacter = state.tab === 'character';
+      tbody.innerHTML = records.map(r => {
+        const cells = isCharacter
+          ? `<td>${escapeHtml(r.codename || '-')}</td>
+             <td>${escapeHtml(r.arcana || '-')}</td>`
+          : `<td>${escapeHtml(r.artist || '-')}</td>
+             <td class="path">${escapeHtml(r.filePath || '-')}</td>`;
+        const name = isCharacter ? r.name : r.title;
+
+        return `
+          <tr>
+            <td>${r.id}</td>
+            <td>${escapeHtml(name)}</td>
+            ${cells}
+            <td>${r.sort}</td>
+            <td>
+              <div class="row-actions">
+                <button class="edit" type="button" data-id="${r.id}" data-name="${escapeHtml(name)}">编辑</button>
+                <button class="del" type="button" data-id="${r.id}" data-name="${escapeHtml(name)}">删除</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    async function load() {
+      tbody.innerHTML = `<tr><td class="state" colspan="${tabConfig[state.tab].columns.length}">加载中…</td></tr>`;
+
+      const params = new URLSearchParams({ page: state.page, size: state.size });
+      if (state.keyword) params.set('keyword', state.keyword);
+
+      try {
+        const res = await fetch(`${tabConfig[state.tab].listUrl}?${params}`);
+
+        if (res.status === 401) {
+          showGuard('登录已过期，请重新登录管理员账号。');
+          return;
+        }
+        if (res.status === 403) {
+          showGuard('当前账号不是管理员，请用管理员账号登录。');
+          return;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const json = await res.json();
+        if (json.code !== 0) throw new Error(json.msg || '请求失败');
+
+        const page = json.data;
+        state.pages = page.pages || 1;
+        state.total = page.total || 0;
+        records = page.records || [];
+
+        if (state.page > state.pages) {
+          state.page = state.pages;
+          return load();
+        }
+
+        pagerInfo.textContent = `第 ${state.page} / ${state.pages} 页 · 共 ${state.total} 条`;
+        prevBtn.disabled = state.page <= 1;
+        nextBtn.disabled = state.page >= state.pages;
+
+        renderHead();
+        renderRows();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td class="state" colspan="${tabConfig[state.tab].columns.length}">加载失败：${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      state.page = 1;
+      state.keyword = '';
+      keywordInput.value = '';
+
+      document.querySelectorAll('.tabs button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      // 留言没有"新增"，只有删除
+      addBtn.classList.toggle('hidden', tab === 'message');
+      keywordInput.placeholder = tabConfig[tab].placeholder;
+
+      renderHead();
+      load();
+    }
+
+    // ---------------- 新增 / 编辑弹窗 ----------------
+
+    function openModal(record) {
+      const config = tabConfig[state.tab];
+      editingId = record ? record.id : null;
+      modalTitle.textContent = (editingId ? '编辑' : '新增') + config.title;
+      modalMsg.textContent = '';
+
+      modalFields.innerHTML = config.fields.map(f => {
+        const wide = f.wide ? ' wide' : '';
+        const label = `<label for="f_${f.name}">${f.label}${f.required ? ' *' : ''}</label>`;
+
+        if (f.type === 'textarea') {
+          return `<div class="field${wide}">${label}<textarea id="f_${f.name}"></textarea></div>`;
+        }
+        return `<div class="field${wide}">${label}<input id="f_${f.name}" type="${f.type || 'text'}"></div>`;
+      }).join('');
+
+      config.fields.forEach(f => {
+        const value = record ? record[f.name] : (f.name === 'sort' ? 0 : '');
+        document.getElementById(`f_${f.name}`).value = value == null ? '' : value;
+      });
+
+      modalMask.classList.remove('hidden');
+      const first = document.getElementById(`f_${config.fields[0].name}`);
+      if (first) first.focus();
+    }
+
+    function closeModal() {
+      modalMask.classList.add('hidden');
+      editingId = null;
+    }
+
+    document.getElementById('modalForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      modalMsg.textContent = '';
+
+      const config = tabConfig[state.tab];
+      const body = {};
+
+      for (const f of config.fields) {
+        const value = document.getElementById(`f_${f.name}`).value.trim();
+        if (f.required && !value) {
+          modalMsg.textContent = `${f.label}不能为空`;
+          return;
+        }
+        if (f.type === 'number') {
+          body[f.name] = value === '' ? 0 : Number(value);
+        } else {
+          body[f.name] = value;
+        }
+      }
+
+      saveBtn.disabled = true;
+      try {
+        const url = config.saveUrl + (editingId ? `/${editingId}` : '');
+        const res = await fetch(url, {
+          method: editingId ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        if (res.status === 401 || res.status === 403) {
+          closeModal();
+          showGuard('没有管理员权限，请重新登录。');
+          return;
+        }
+
+        const json = await res.json();
+        if (json.code !== 0) {
+          modalMsg.textContent = json.msg || '保存失败';
+          return;
+        }
+
+        closeModal();
+        load();
+      } catch (err) {
+        modalMsg.textContent = '网络错误：' + err.message;
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+    modalMask.addEventListener('click', e => {
+      if (e.target === modalMask) closeModal();
+    });
+
+    // ---------------- 删除 ----------------
+
+    tbody.addEventListener('click', async e => {
+      const editBtn = e.target.closest('.edit');
+      if (editBtn) {
+        const record = records.find(r => r.id === Number(editBtn.dataset.id));
+        if (record) openModal(record);
+        return;
+      }
+
+      const delBtn = e.target.closest('.del');
+      if (!delBtn) return;
+
+      const id = Number(delBtn.dataset.id);
+      const label = delBtn.dataset.name || `#${id}`;
+      if (!confirm(`确定删除「${label}」吗？删除后无法恢复。`)) return;
+
+      try {
+        const url = tabConfig[state.tab].saveUrl + `/${id}`;
+        const res = await fetch(url, { method: 'DELETE' });
+
+        if (res.status === 401 || res.status === 403) {
+          showGuard('没有管理员权限，请重新登录。');
+          return;
+        }
+
+        const json = await res.json();
+        if (json.code !== 0) {
+          alert(json.msg || '删除失败');
+          return;
+        }
+
+        // 删的是本页最后一条且不在第一页，就退回上一页
+        if (records.length === 1 && state.page > 1) {
+          state.page--;
+        }
+        load();
+      } catch (err) {
+        alert('网络错误：' + err.message);
+      }
+    });
+
+    // ---------------- 搜索 / 翻页 ----------------
+
+    function search() {
+      state.keyword = keywordInput.value.trim();
+      state.page = 1;
+      load();
+    }
+
+    document.getElementById('searchBtn').addEventListener('click', search);
+    keywordInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') search();
+    });
+
+    document.querySelectorAll('.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (state.page > 1) {
+        state.page--;
+        load();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (state.page < state.pages) {
+        state.page++;
+        load();
+      }
+    });
+
+    addBtn.addEventListener('click', () => openModal(null));
+
+    init();
+  </script>
+</body>
+
+</html>
